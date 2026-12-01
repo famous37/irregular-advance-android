@@ -16,8 +16,16 @@ public class UpdateJob extends JobService {
     static final long DAY=24*60*60*1000L;
     static final int ID=19020;
     static void schedule(Context c) {
-        JobScheduler scheduler=c.getSystemService(JobScheduler.class);
-        if(scheduler.getPendingJob(ID)==null) scheduler.schedule(new JobInfo.Builder(ID,new ComponentName(c,UpdateJob.class)).setPeriodic(DAY).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPersisted(true).build());
+        try {
+            JobScheduler scheduler=c.getSystemService(JobScheduler.class);
+            if(scheduler==null) return;
+            if(scheduler.getPendingJob(ID)==null) {
+                int result=scheduler.schedule(new JobInfo.Builder(ID,new ComponentName(c,UpdateJob.class)).setPeriodic(DAY).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPersisted(true).build());
+                if(result!=JobScheduler.RESULT_SUCCESS) android.util.Log.w("IrregularAdvance","Update scheduling declined");
+            }
+        } catch(RuntimeException e) {
+            android.util.Log.w("IrregularAdvance","Background updates unavailable; manual checks remain available",e);
+        }
     }
     static synchronized String check(Context c,boolean manual) {
         android.content.SharedPreferences p=c.getSharedPreferences("updates",0);

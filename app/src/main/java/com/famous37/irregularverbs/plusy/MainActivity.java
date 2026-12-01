@@ -48,7 +48,8 @@ public class MainActivity extends Activity {
         });
         web.addJavascriptInterface(new SpeechBridge(), "NativeSpeech");
         web.addJavascriptInterface(new UpdateBridge(), "NativeUpdates");
-        tts = new TextToSpeech(this, status -> ready = status == TextToSpeech.SUCCESS);
+        try { tts = new TextToSpeech(this, status -> ready = status == TextToSpeech.SUCCESS); }
+        catch (RuntimeException e) { android.util.Log.w("IrregularAdvance","Speech engine unavailable",e); }
         web.loadUrl("file:///android_asset/index.html");
         UpdateJob.schedule(this);
     }
@@ -75,6 +76,6 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void openRelease() { runOnUiThread(() -> {try {startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(UpdateJob.RELEASES)));} catch(Exception ignored) {}}); }
     }
     @Override public void onBackPressed() { web.evaluateJavascript("window.appBack && window.appBack()", result -> { if ("false".equals(result)) finish(); }); }
-    @Override protected void onPause() { super.onPause(); if(tts!=null)tts.stop(); web.evaluateJavascript("window.appStopAudio && window.appStopAudio()",null); }
+    @Override protected void onPause() { super.onPause(); if(tts!=null)tts.stop(); if(web!=null) web.evaluateJavascript("window.appStopAudio && window.appStopAudio()",null); }
     @Override protected void onDestroy() {destroyed=true;ready=false;if(tts!=null){tts.stop();tts.shutdown();}if(web!=null){web.removeJavascriptInterface("NativeSpeech");web.removeJavascriptInterface("NativeUpdates");web.destroy();}super.onDestroy();}
 }
