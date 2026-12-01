@@ -6,11 +6,16 @@ on:
     paths-ignore: ['Irregular_Advance_2.0.0_GitHub_Source.zip', 'README.md', '.github/workflows/import-source.yml']
   pull_request:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish signed v2.0.0 after tests
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
   test-build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -36,9 +41,9 @@ jobs:
           name: debug-apk
           path: app/build/outputs/apk/debug/*.apk
   release:
-    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Publish Irregular Advance v2.0.0')
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Publish Irregular Advance v2.0.0') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish)
     needs: test-build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
