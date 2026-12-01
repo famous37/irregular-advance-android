@@ -1,0 +1,19 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.famous37.irregularverbs.plusy'
+    compileSdk 36
+    defaultConfig { applicationId 'com.famous37.irregularverbs.plusy'; minSdk 24; targetSdk 36; versionCode 20; versionName '2.0.0' }
+    signingConfigs {
+        release {
+            if (System.getenv('KEYSTORE_PATH')) {
+                storeFile file(System.getenv('KEYSTORE_PATH'))
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias (System.getenv('KEYSTORE_ALIAS') ?: 'irregular-advance')
+                keyPassword (System.getenv('KEY_PASSWORD') ?: System.getenv('KEYSTORE_PASSWORD'))
+            }
+        }
+    }
+    buildTypes { release { signingConfig signingConfigs.release; minifyEnabled false } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    buildFeatures { buildConfig true }
+}

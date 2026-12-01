@@ -1,0 +1,10 @@
+AUDIO: 2912 files; all verb forms and case clips present for both accents
+DATA {'verbs': 253, 'cases': 182, 'invalid': 0, 'unique': 253, 'empty': 0}
+VIEWPORT 320 640 PASS
+VIEWPORT 390 844 PASS
+VIEWPORT 768 1024 PASS
+VIEWPORT 844 390 PASS
+PASS: data, search, favourites, details/back, typing, medical quiz, learning, localization persistence, update UI, 4 viewport sizes; no uncaught JS errors
+PASS: 10 version comparison cases
+
+Android native compilation, emulator/device tests and live update service: NOT RUN.
