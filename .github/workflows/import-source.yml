@@ -1,0 +1,47 @@
+name: Import prepared Android project
+on:
+  push:
+    branches: [main]
+    paths: ['Irregular_Advance_2.0.0_GitHub_Source.zip']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and import source archive
+        run: |
+          set -euo pipefail
+          archive=Irregular_Advance_2.0.0_GitHub_Source.zip
+          echo "49d7f1d1e87a6b8c1c15257fc5695185a5ce52a0d7ac4ab8f230f88748effe01  $archive" | sha256sum -c -
+          unzip -o "$archive" -x '.github/*'
+          rm "$archive"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m "Import verified Irregular Advance 2.0.0 source"
+          git push origin HEAD:main
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.51.0 && python -m playwright install --with-deps chromium
+      - run: python tests/web_test.py
+      - run: |
+          mkdir -p /tmp/version-test
+          javac -d /tmp/version-test tests/VersionTest.java app/src/main/java/com/famous37/irregularverbs/plusy/VersionCompare.java
+          java -cp /tmp/version-test com.famous37.irregularverbs.plusy.VersionTest
+      - run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - run: gradle --no-daemon :app:lintDebug :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: debug-apk
+          path: app/build/outputs/apk/debug/*.apk
