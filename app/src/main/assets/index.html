@@ -483,5 +483,35 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 @media(max-width:360px){.page{padding-left:12px;padding-right:12px}.topbar{padding-left:12px;padding-right:12px}.bottomnav .navbtn{font-size:11px}.grid2{gap:8px}.tile{padding:12px}.med-cols{grid-template-columns:1fr}}
 @media(orientation:landscape) and (max-height:500px){:root{--dock-band:64px}.bottomnav{height:52px;min-height:52px;bottom:4px}.bottomnav .navbtn{height:44px;min-height:44px;flex-direction:row;gap:5px}.topbar{height:58px}.logo{height:40px;width:40px;flex-basis:40px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* v2.0.2 — compact edge-to-edge navigation, consistent vector symbols and typography */
+:root{--dock-height:52px;--dock-band:56px;font-family:Roboto,"Noto Sans",system-ui,Arial,sans-serif;font-weight:400;--dock-glass:rgba(16,29,22,.38);--dock-border:rgba(172,227,191,.15)}
+:root[data-font=standard]{--font-scale:1}
+#app{height:calc(100vh - var(--dock-band) - env(safe-area-inset-bottom,0px));height:calc(100dvh - var(--dock-band) - env(safe-area-inset-bottom,0px));padding-bottom:12px;scroll-padding-bottom:12px;overflow-y:auto;min-height:0}
+.topbar{position:sticky;top:0;z-index:21;height:64px;min-height:64px;padding:6px 16px;background:rgba(16,29,22,.40);border:0;box-shadow:none;backdrop-filter:blur(18px) saturate(1.15);-webkit-backdrop-filter:blur(18px) saturate(1.15)}
+.topbar .logo{width:42px;height:42px;flex:0 0 42px}.brand-title{font-size:clamp(17px,4.6vw,22px);font-weight:600;letter-spacing:-.35px}
+.top-act{height:44px;min-width:44px;flex:0 0 44px;border:0;background:transparent;box-shadow:none;border-radius:14px}
+.h1,.hero h2,.sectionhead h2{font-weight:650;letter-spacing:-.45px}
+.subtitle,.hero p,.tile small,.notice p,.stat .lab,.settingrow small,.footer,.detailhead p{font-weight:400}
+.btn,.herobtn,.link,.chip,.selector,.tag,.group-selector>span,.group-selector select,.eyebrow,.tile b,.notice b,.settingrow b,.daily-summary b,.vtext b{font-weight:600}
+.quizword,.quizsentence,.clinical-cloze,.learning-word,.detailhead .mainverb,.stat .val{font-weight:650}
+.bottomnav{position:fixed;z-index:35;bottom:env(safe-area-inset-bottom,0px);left:50%;transform:translateX(-50%);width:100%;max-width:760px;height:var(--dock-height);min-height:var(--dock-height);padding:2px 8px;border:0;border-top:1px solid var(--dock-border);border-radius:16px 16px 0 0;box-shadow:none;background:var(--dock-glass);backdrop-filter:blur(20px) saturate(1.2);-webkit-backdrop-filter:blur(20px) saturate(1.2)}
+.bottomnav .navbtn{height:48px;min-height:48px;padding:0;margin:0;gap:0;border-radius:12px;justify-content:center;align-items:center;color:var(--muted)}
+.bottomnav .navbtn.active{background:rgba(112,220,158,.12);color:#8bf0b6}
+.bottomnav .navico{width:100%;height:100%;display:grid;place-items:center}
+.ui-icon{width:23px;height:23px;display:block;flex:none;vertical-align:middle}
+.bottomnav .ui-icon{width:25px;height:25px}
+.inline-icon{display:inline-flex;align-items:center;justify-content:center;vertical-align:-.2em;line-height:1;flex:none}
+.inline-icon .ui-icon{width:1.2em;height:1.2em}
+.inline-icon.icon-filled .ui-icon{fill:currentColor}
+.tileicon .ui-icon,.noticeicon .ui-icon,.sym .ui-icon,.emoji .ui-icon,.n .ui-icon,.big .ui-icon,.learn-finish-icon .ui-icon,.learn-gate-icon .ui-icon{width:1.15em;height:1.15em}
+.audio-mini .ui-icon,.star .ui-icon{width:21px;height:21px}
+.hero .tag .ui-icon,.group-selector .ui-icon{width:17px;height:17px}
+.toast{bottom:calc(60px + env(safe-area-inset-bottom,0px))}
+.keyboard-active #app{height:100dvh}
+@media(max-width:360px){.topbar{padding:6px 12px}.bottomnav{padding:2px 5px;width:100%;bottom:env(safe-area-inset-bottom,0px)}}
+@media(orientation:landscape) and (max-height:500px){.topbar{height:52px;min-height:52px}.topbar .logo{height:36px;width:36px;flex-basis:36px}}
+@media(prefers-reduced-transparency:reduce){.topbar,.bottomnav{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}}
+
 </style></head>
 <body><div id="app"></div><script src="verbs.js"></script><script src="app.js"></script></body></html>

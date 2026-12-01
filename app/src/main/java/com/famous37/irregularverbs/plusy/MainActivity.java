@@ -21,20 +21,44 @@ public class MainActivity extends Activity {
     private boolean destroyed;
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().setStatusBarColor(0xff101d16);
-        getWindow().setNavigationBarColor(0xff101d16);
-        if (Build.VERSION.SDK_INT >= 29) getWindow().setNavigationBarContrastEnforced(false);
-        web = new WebView(this);
-        web.setBackgroundColor(0xff101d16);
-        FrameLayout root = new FrameLayout(this);
-        root.addView(web, new FrameLayout.LayoutParams(-1,-1));
-        if (Build.VERSION.SDK_INT >= 35) {
-            root.setOnApplyWindowInsetsListener((v, insets) -> {
-                android.graphics.Insets i = insets.getInsets(android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout() | android.view.WindowInsets.Type.ime());
-                v.setPadding(i.left,i.top,i.right,i.bottom); return insets;
-            });
-        } else root.setFitsSystemWindows(true);
+        final int surface=0xff101d16;
+        android.view.Window window=getWindow();
+        window.setStatusBarColor(android.graphics.Color.TRANSPARENT);
+        window.setNavigationBarColor(android.graphics.Color.TRANSPARENT);
+        if (Build.VERSION.SDK_INT >= 28) window.setNavigationBarDividerColor(android.graphics.Color.TRANSPARENT);
+        if (Build.VERSION.SDK_INT >= 29) {
+            window.setNavigationBarContrastEnforced(false);
+            window.setStatusBarContrastEnforced(false);
+        }
+        if (Build.VERSION.SDK_INT >= 30) {
+            window.setDecorFitsSystemWindows(false);
+            android.view.WindowInsetsController controller=window.getInsetsController();
+            if(controller!=null) controller.setSystemBarsAppearance(0,
+                android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS |
+                android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+        } else {
+            window.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE |
+                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+        }
+        web=new WebView(this);
+        web.setBackgroundColor(surface);
+        FrameLayout root=new FrameLayout(this);
+        root.setBackgroundColor(surface);
+        root.addView(web,new FrameLayout.LayoutParams(-1,-1));
+        root.setOnApplyWindowInsetsListener((v,insets)->{
+            if(Build.VERSION.SDK_INT>=30){
+                android.graphics.Insets safe=insets.getInsets(android.view.WindowInsets.Type.systemBars() |
+                    android.view.WindowInsets.Type.displayCutout());
+                android.graphics.Insets keyboard=insets.getInsets(android.view.WindowInsets.Type.ime());
+                v.setPadding(safe.left,safe.top,safe.right,Math.max(safe.bottom,keyboard.bottom));
+            }else{
+                v.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),
+                    insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());
+            }
+            return insets.consumeSystemWindowInsets();
+        });
         setContentView(root);
+        root.requestApplyInsets();
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true);
         s.setAllowFileAccess(true); s.setAllowContentAccess(false);

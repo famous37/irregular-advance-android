@@ -14,6 +14,9 @@ with sync_playwright() as p:
   for name in ['verbs.js','app.js']: page.add_script_tag(content=(assets/name).read_text())
   page.wait_for_selector('.navbtn')
  boot(page)
+ assert page.locator('html').get_attribute('data-font')=='standard'
+ assert page.locator('.bottomnav .navbtn').count()==4
+ assert page.locator('.bottomnav .navbtn').evaluate_all('(buttons)=>buttons.every(b=>!b.textContent.trim() && b.getAttribute("aria-label") && b.querySelector("svg"))')
  result=page.evaluate('''() => ({verbs:VERBS.length,cases:OET_CASES.length,invalid:OET_CASES.filter(c=>!VERBS.find(v=>v.base===c.verb)||!['past','part'].includes(c.form)||!c.sentence.includes('___')).length,unique:new Set(VERBS.map(v=>v.base)).size,empty:VERBS.filter(v=>!v.base||!v.past||!v.part||!v.uk||!v.meaning).length})''')
  for accent in ['en-us','en-gb']:
   for i in range(253):
@@ -42,7 +45,10 @@ with sync_playwright() as p:
   page.set_viewport_size({'width':w,'height':h})
   for v in ['home','verbs','practice','progress']:
    nav(v); assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),(w,h,v)
-   assert page.locator('.bottomnav').bounding_box()['y']>=0
+   dock=page.locator('.bottomnav').bounding_box()
+   assert 48<=dock['height']<=56 and abs(dock['y']+dock['height']-h)<=2,(w,h,v,dock)
+   assert page.locator('.bottomnav .navbtn').evaluate_all('(buttons)=>buttons.every(b=>b.getBoundingClientRect().height>=44)')
+   assert page.locator('#app').bounding_box()['height']<=dock['y']+1
   page.locator('[data-action="settings"]').click(); assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
   page.locator('#fontSize').select_option('extra'); assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
   print('VIEWPORT',w,h,'PASS')
