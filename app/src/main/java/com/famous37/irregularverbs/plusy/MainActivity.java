@@ -30,17 +30,16 @@ public class MainActivity extends Activity {
             window.setStatusBarContrastEnforced(false);
             window.setNavigationBarContrastEnforced(false);
         }
+        // Create the decor before configuring edge-to-edge; PhoneWindow's controller
+        // must never be requested while its decor is still null.
+        View decor=window.getDecorView();
+        decor.setBackgroundColor(0xff101d16);
         if(Build.VERSION.SDK_INT>=30){
             window.setDecorFitsSystemWindows(false);
-            android.view.WindowInsetsController controller=window.getInsetsController();
-            if(controller!=null) controller.setSystemBarsAppearance(0,
-                android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS |
-                android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
         }else{
-            window.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE |
+            decor.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE |
                 View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
         }
-        window.getDecorView().setBackgroundColor(0xff101d16);
         web=new WebView(this);
         web.setBackgroundColor(0xff101d16);
         FrameLayout root=new FrameLayout(this);
@@ -71,7 +70,16 @@ public class MainActivity extends Activity {
             return Build.VERSION.SDK_INT>=30?android.view.WindowInsets.CONSUMED:insets.consumeSystemWindowInsets();
         });
         setContentView(root);
-        root.requestApplyInsets();
+        root.post(()->{
+            if(destroyed)return;
+            if(Build.VERSION.SDK_INT>=30){
+                android.view.WindowInsetsController controller=root.getWindowInsetsController();
+                if(controller!=null) controller.setSystemBarsAppearance(0,
+                    android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS |
+                    android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+            }
+            root.requestApplyInsets();
+        });
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true);
         s.setAllowFileAccess(true); s.setAllowContentAccess(false);
@@ -85,6 +93,14 @@ public class MainActivity extends Activity {
                 if(BuildConfig.DEBUG && "file:///android_asset/index.html".equals(url)) {
                     w.postDelayed(()->{
                         if(destroyed)return;
+                        if(Build.VERSION.SDK_INT>=30){
+                            android.graphics.Rect bounds=getWindowManager().getCurrentWindowMetrics().getBounds();
+                            int[] location=new int[2];w.getLocationOnScreen(location);
+                            boolean full=Math.abs(w.getHeight()-bounds.height())<=2 &&
+                                Math.abs(w.getWidth()-bounds.width())<=2 &&
+                                Math.abs(location[0]-bounds.left)<=2 && Math.abs(location[1]-bounds.top)<=2;
+                            android.util.Log.i("IrregularAdvance","Native edge coverage: "+full+" web="+w.getWidth()+"x"+w.getHeight()+" window="+bounds+" insets="+insetJson);
+                        }
                         w.evaluateJavascript("Boolean(document.querySelector('.page h1') && document.querySelectorAll('.bottomnav button').length === 4)", value -> android.util.Log.i("IrregularAdvance","Web UI ready: "+value));
                         w.evaluateJavascript("(()=>{const n=document.querySelector('.bottomnav'),t=document.querySelector('.topbar'),b=n?.querySelector('button');if(!n||!t||!b)return false;const r=n.getBoundingClientRect(),q=b.getBoundingClientRect(),s=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-bottom'))||0;return Math.abs(r.bottom-innerHeight)<2&&Math.abs(q.bottom-(innerHeight-s))<2&&getComputedStyle(n).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(t).backgroundColor==='rgba(0, 0, 0, 0)'&&s>0})()", value->android.util.Log.i("IrregularAdvance","Edge geometry ready: "+value));
                     },1000);
