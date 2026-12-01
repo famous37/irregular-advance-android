@@ -45,10 +45,16 @@ with sync_playwright() as p:
   page.set_viewport_size({'width':w,'height':h})
   for v in ['home','verbs','practice','progress']:
    nav(v); assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),(w,h,v)
-   dock=page.locator('.bottomnav').bounding_box()
-   assert 48<=dock['height']<=56 and abs(dock['y']+dock['height']-h)<=2,(w,h,v,dock)
-   assert page.locator('.bottomnav .navbtn').evaluate_all('(buttons)=>buttons.every(b=>b.getBoundingClientRect().height>=44)')
-   assert page.locator('#app').bounding_box()['height']<=dock['y']+1
+   for inset in (0,24,48):
+    page.evaluate('(inset)=>window.setNativeInsets(24,0,inset,0,0)',inset)
+    dock=page.locator('.bottomnav').bounding_box()
+    button=page.locator('.bottomnav .navbtn').first.bounding_box()
+    assert 44<=button['height']<=48 and abs(dock['y']+dock['height']-h)<=2,(w,h,v,dock)
+    assert abs(button['y']+button['height']-(h-inset))<=2,(w,h,v,inset,button)
+    assert page.locator('#app').bounding_box()['height']>=h-1
+    for selector in ('.topbar','.bottomnav','.bottomnav .navbtn.active'):
+     assert page.locator(selector).evaluate("(e)=>getComputedStyle(e).backgroundColor")== 'rgba(0, 0, 0, 0)',selector
+   page.evaluate('window.setNativeInsets(0,0,0,0,0)')
   page.locator('[data-action="settings"]').click(); assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
   page.locator('#fontSize').select_option('extra'); assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
   print('VIEWPORT',w,h,'PASS')

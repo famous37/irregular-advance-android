@@ -19,28 +19,59 @@ public class MainActivity extends Activity {
     private TextToSpeech tts;
     private volatile boolean ready;
     private boolean destroyed;
+    private volatile String insetJson="{\"top\":0,\"right\":0,\"bottom\":0,\"left\":0,\"ime\":0}";
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().setStatusBarColor(android.graphics.Color.TRANSPARENT);
-        getWindow().setNavigationBarColor(android.graphics.Color.TRANSPARENT);
-        if (Build.VERSION.SDK_INT >= 28) getWindow().setNavigationBarDividerColor(android.graphics.Color.TRANSPARENT);
-        if (Build.VERSION.SDK_INT >= 29) {
-            getWindow().setNavigationBarContrastEnforced(false);
-            getWindow().setStatusBarContrastEnforced(false);
+        android.view.Window window=getWindow();
+        window.setStatusBarColor(android.graphics.Color.TRANSPARENT);
+        window.setNavigationBarColor(android.graphics.Color.TRANSPARENT);
+        if(Build.VERSION.SDK_INT>=28) window.setNavigationBarDividerColor(android.graphics.Color.TRANSPARENT);
+        if(Build.VERSION.SDK_INT>=29){
+            window.setStatusBarContrastEnforced(false);
+            window.setNavigationBarContrastEnforced(false);
         }
-        getWindow().getDecorView().setBackgroundColor(0xff101d16);
-        web = new WebView(this);
+        if(Build.VERSION.SDK_INT>=30){
+            window.setDecorFitsSystemWindows(false);
+            android.view.WindowInsetsController controller=window.getInsetsController();
+            if(controller!=null) controller.setSystemBarsAppearance(0,
+                android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS |
+                android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+        }else{
+            window.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE |
+                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+        }
+        window.getDecorView().setBackgroundColor(0xff101d16);
+        web=new WebView(this);
         web.setBackgroundColor(0xff101d16);
-        FrameLayout root = new FrameLayout(this);
+        FrameLayout root=new FrameLayout(this);
         root.setBackgroundColor(0xff101d16);
-        root.addView(web, new FrameLayout.LayoutParams(-1,-1));
-        if (Build.VERSION.SDK_INT >= 35) {
-            root.setOnApplyWindowInsetsListener((v, insets) -> {
-                android.graphics.Insets i = insets.getInsets(android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout() | android.view.WindowInsets.Type.ime());
-                v.setPadding(i.left,i.top,i.right,i.bottom); return insets;
-            });
-        } else root.setFitsSystemWindows(true);
+        root.addView(web,new FrameLayout.LayoutParams(-1,-1));
+        root.setOnApplyWindowInsetsListener((v,insets)->{
+            int top,right,bottom,left,ime;
+            if(Build.VERSION.SDK_INT>=30){
+                android.graphics.Insets safe=insets.getInsets(android.view.WindowInsets.Type.systemBars() |
+                    android.view.WindowInsets.Type.displayCutout());
+                top=safe.top;right=safe.right;bottom=safe.bottom;left=safe.left;
+                ime=insets.getInsets(android.view.WindowInsets.Type.ime()).bottom;
+            }else{
+                top=insets.getStableInsetTop();right=insets.getStableInsetRight();
+                bottom=insets.getStableInsetBottom();left=insets.getStableInsetLeft();
+                ime=insets.getSystemWindowInsetBottom();
+                if(Build.VERSION.SDK_INT>=28 && insets.getDisplayCutout()!=null){
+                    android.view.DisplayCutout cutout=insets.getDisplayCutout();
+                    top=Math.max(top,cutout.getSafeInsetTop());right=Math.max(right,cutout.getSafeInsetRight());
+                    bottom=Math.max(bottom,cutout.getSafeInsetBottom());left=Math.max(left,cutout.getSafeInsetLeft());
+                }
+            }
+            float density=getResources().getDisplayMetrics().density;
+            // The full-screen WebView has no native padding; only its interactive content is inset.
+            insetJson="{\"top\":"+top/density+",\"right\":"+right/density+",\"bottom\":"+bottom/density+
+                ",\"left\":"+left/density+",\"ime\":"+ime/density+"}";
+            pushInsets();
+            return Build.VERSION.SDK_INT>=30?android.view.WindowInsets.CONSUMED:insets.consumeSystemWindowInsets();
+        });
         setContentView(root);
+        root.requestApplyInsets();
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true);
         s.setAllowFileAccess(true); s.setAllowContentAccess(false);
@@ -50,20 +81,33 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView w,String url) {
                 super.onPageFinished(w,url);
+                pushInsets();
                 if(BuildConfig.DEBUG && "file:///android_asset/index.html".equals(url)) {
-                    w.evaluateJavascript("Boolean(document.querySelector('.page h1') && document.querySelectorAll('.bottomnav button').length === 4)", value -> android.util.Log.i("IrregularAdvance","Web UI ready: "+value));
+                    w.postDelayed(()->{
+                        if(destroyed)return;
+                        w.evaluateJavascript("Boolean(document.querySelector('.page h1') && document.querySelectorAll('.bottomnav button').length === 4)", value -> android.util.Log.i("IrregularAdvance","Web UI ready: "+value));
+                        w.evaluateJavascript("(()=>{const n=document.querySelector('.bottomnav'),t=document.querySelector('.topbar'),b=n?.querySelector('button');if(!n||!t||!b)return false;const r=n.getBoundingClientRect(),q=b.getBoundingClientRect(),s=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-bottom'))||0;return Math.abs(r.bottom-innerHeight)<2&&Math.abs(q.bottom-(innerHeight-s))<2&&getComputedStyle(n).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(t).backgroundColor==='rgba(0, 0, 0, 0)'&&s>0})()", value->android.util.Log.i("IrregularAdvance","Edge geometry ready: "+value));
+                    },1000);
                 }
             }
             @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest r) {
                 return !"file:///android_asset/index.html".equals(r.getUrl().toString());
             }
         });
+        web.addJavascriptInterface(new InsetsBridge(), "NativeInsets");
         web.addJavascriptInterface(new SpeechBridge(), "NativeSpeech");
         web.addJavascriptInterface(new UpdateBridge(), "NativeUpdates");
         try { tts = new TextToSpeech(this, status -> ready = status == TextToSpeech.SUCCESS); }
         catch (RuntimeException e) { android.util.Log.w("IrregularAdvance","Speech engine unavailable",e); }
         web.loadUrl("file:///android_asset/index.html");
         UpdateJob.schedule(this);
+    }
+    private void pushInsets(){
+        if(web==null||destroyed)return;
+        web.evaluateJavascript("if(window.setNativeInsets){const i="+insetJson+";window.setNativeInsets(i.top,i.right,i.bottom,i.left,i.ime)}",null);
+    }
+    final class InsetsBridge {
+        @JavascriptInterface public String get(){return insetJson;}
     }
     final class SpeechBridge {
         @JavascriptInterface public boolean speak(String text,String accent,float rate) {
@@ -89,5 +133,5 @@ public class MainActivity extends Activity {
     }
     @Override public void onBackPressed() { web.evaluateJavascript("window.appBack && window.appBack()", result -> { if ("false".equals(result)) finish(); }); }
     @Override protected void onPause() { super.onPause(); if(tts!=null)tts.stop(); if(web!=null) web.evaluateJavascript("window.appStopAudio && window.appStopAudio()",null); }
-    @Override protected void onDestroy() {destroyed=true;ready=false;if(tts!=null){tts.stop();tts.shutdown();}if(web!=null){web.removeJavascriptInterface("NativeSpeech");web.removeJavascriptInterface("NativeUpdates");web.destroy();}super.onDestroy();}
+    @Override protected void onDestroy() {destroyed=true;ready=false;if(tts!=null){tts.stop();tts.shutdown();}if(web!=null){web.removeJavascriptInterface("NativeInsets");web.removeJavascriptInterface("NativeSpeech");web.removeJavascriptInterface("NativeUpdates");web.destroy();}super.onDestroy();}
 }

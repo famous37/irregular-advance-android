@@ -25,7 +25,7 @@ for attempt in 1 2; do
   for i in $(seq 1 20); do
     adb shell dumpsys activity activities > /tmp/irregular-activity.txt
     adb logcat -d -s IrregularAdvance:I > /tmp/irregular-ui.txt
-    if adb shell pidof "$pkg" >/dev/null 2>&1 && grep -E 'mResumedActivity|topResumedActivity' /tmp/irregular-activity.txt | grep -F "$pkg" && grep -F 'Web UI ready: true' /tmp/irregular-ui.txt; then
+    if adb shell pidof "$pkg" >/dev/null 2>&1 && grep -E 'mResumedActivity|topResumedActivity' /tmp/irregular-activity.txt | grep -F "$pkg" && grep -F 'Web UI ready: true' /tmp/irregular-ui.txt && grep -F 'Edge geometry ready: true' /tmp/irregular-ui.txt; then
       ready=1
       break
     fi
