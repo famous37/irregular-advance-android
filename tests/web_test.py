@@ -52,8 +52,15 @@ with sync_playwright() as p:
     assert 44<=button['height']<=48 and abs(dock['y']+dock['height']-h)<=2,(w,h,v,dock)
     assert abs(button['y']+button['height']-(h-inset))<=2,(w,h,v,inset,button)
     assert page.locator('#app').bounding_box()['height']>=h-1
-    for selector in ('.topbar','.bottomnav','.bottomnav .navbtn.active'):
-     assert page.locator(selector).evaluate("(e)=>getComputedStyle(e).backgroundColor")== 'rgba(0, 0, 0, 0)',selector
+    for selector in ('.topbar','.bottomnav'):
+     glass=page.locator(selector).evaluate("(e)=>{const s=getComputedStyle(e);return [s.backgroundColor,s.backdropFilter,s.borderRadius,s.boxShadow]}")
+     assert glass[0]=='rgba(16, 29, 22, 0.68)' and 'blur(18px)' in glass[1] and glass[2]=='0px' and glass[3]=='none',(selector,glass)
+    assert page.locator('.bottomnav .navbtn.active').evaluate("(e)=>getComputedStyle(e).backgroundColor")=='rgba(0, 0, 0, 0)'
+    if v=='home':
+     page.locator('#app').evaluate('(e)=>e.scrollTop=350')
+     assert abs(page.locator('.bottomnav').bounding_box()['y']+dock['height']-h)<=2
+     assert page.locator('.topbar').bounding_box()['y']==0
+     page.locator('#app').evaluate('(e)=>e.scrollTop=0')
    page.evaluate('window.setNativeInsets(0,0,0,0,0)')
   page.locator('[data-action="settings"]').click(); assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
   page.locator('#fontSize').select_option('extra'); assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')

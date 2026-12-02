@@ -36,6 +36,11 @@ for attempt in 1 2; do
   test "$ready" = 1
   sleep 5
   adb exec-out screencap -p > "test-artifacts/cold-start-${attempt}.png"
+  if [ "$attempt" = 2 ]; then
+    adb shell input swipe 160 470 160 220 350
+    sleep 2
+    adb exec-out screencap -p > test-artifacts/scrolled-glass.png
+  fi
   adb shell pidof "$pkg"
   adb shell dumpsys activity activities > /tmp/irregular-activity.txt
   grep -E 'mResumedActivity|topResumedActivity' /tmp/irregular-activity.txt | grep -F "$pkg"

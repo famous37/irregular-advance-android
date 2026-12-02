@@ -2,7 +2,7 @@ plugins { id 'com.android.application' }
 android {
     namespace 'com.famous37.irregularverbs.plusy'
     compileSdk 36
-    defaultConfig { applicationId 'com.famous37.irregularverbs.plusy'; minSdk 24; targetSdk 36; versionCode 23; versionName '2.0.3' }
+    defaultConfig { applicationId 'com.famous37.irregularverbs.plusy'; minSdk 24; targetSdk 36; versionCode 24; versionName '2.0.4' }
     signingConfigs {
         release {
             if (System.getenv('KEYSTORE_PATH')) {

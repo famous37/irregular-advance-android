@@ -410,11 +410,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 @media(prefers-reduced-transparency:reduce){}
 
 
-/* v2.0.3: single source of truth for edge-to-edge chrome. Native insets replace, never add to, CSS environment insets. */
+/* v2.0.4: translucent edge-to-edge system chrome; native insets are applied exactly once. */
 :root{
  --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
  --safe-left:env(safe-area-inset-left,0px);--safe-right:env(safe-area-inset-right,0px);
  --ime-bottom:0px;--header-height:54px;--nav-height:48px;
+ --chrome-glass:rgba(16,29,22,.68);--chrome-blur:blur(18px) saturate(1.12);
 }
 html,body{height:100%;width:100%;margin:0;overflow:hidden;background:var(--bg)}
 #app{
@@ -428,18 +429,18 @@ html,body{height:100%;width:100%;margin:0;overflow:hidden;background:var(--bg)}
  position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;
  height:calc(var(--safe-top) + var(--header-height));min-height:0;
  padding:var(--safe-top) max(14px,var(--safe-right),calc((100vw - 728px)/2)) 0 max(14px,var(--safe-left),calc((100vw - 728px)/2));
- background:transparent;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+ background:var(--chrome-glass);border:0;border-radius:0;box-shadow:none;-webkit-backdrop-filter:var(--chrome-blur);backdrop-filter:var(--chrome-blur);
 }
 .topbar::before,.topbar::after,.bottomnav::before,.bottomnav::after{display:none;content:none}
 .topbar .logo{width:38px;height:38px;flex:0 0 38px;box-shadow:none}
-.topbar .brand-title{font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.75)}
-.topbar .top-act{background:transparent;border:0;box-shadow:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
+.topbar .brand-title{font-weight:600;text-shadow:none}
+.topbar .top-act{background:transparent;border:0;box-shadow:none;filter:none}
 .bottomnav{
  position:fixed;bottom:0;left:0;right:0;transform:none;z-index:35;
  width:100%;max-width:none;height:calc(var(--nav-height) + var(--safe-bottom));min-height:0;margin:0;
  padding:0 max(4px,var(--safe-right),calc((100vw - 760px)/2)) var(--safe-bottom) max(4px,var(--safe-left),calc((100vw - 760px)/2));
  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;gap:0;
- background:transparent;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+ background:var(--chrome-glass);border:0;border-radius:0;box-shadow:none;-webkit-backdrop-filter:var(--chrome-blur);backdrop-filter:var(--chrome-blur);
  touch-action:manipulation;
 }
 .bottomnav .navbtn{
@@ -447,12 +448,17 @@ html,body{height:100%;width:100%;margin:0;overflow:hidden;background:var(--bg)}
  border:0;border-radius:0;background:transparent;color:var(--muted);box-shadow:none;transform:none;
 }
 .bottomnav .navbtn.active{background:transparent;color:#8bf0b6}
+.bottomnav .navbtn.active .navico{position:relative}
+.bottomnav .navbtn.active .navico::before{content:'';position:absolute;width:54px;height:32px;border-radius:18px;background:rgba(139,240,182,.13);pointer-events:none}
+.bottomnav .navbtn .ui-icon{position:relative;z-index:1}
 .bottomnav .navbtn:focus-visible{outline-offset:-4px}
 .bottomnav .navico{display:grid;place-items:center;width:100%;height:100%;font-size:0;line-height:1}
-.bottomnav .ui-icon{width:25px;height:25px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
+.bottomnav .ui-icon{width:25px;height:25px;filter:none}
 body.keyboard-active .bottomnav,html[data-ime=open] .bottomnav{visibility:hidden;pointer-events:none}
 body.keyboard-active #app,html[data-ime=open] #app{padding-bottom:calc(max(var(--safe-bottom),var(--ime-bottom)) + 12px);scroll-padding-bottom:calc(max(var(--safe-bottom),var(--ime-bottom)) + 12px)}
 .toast{bottom:calc(var(--nav-height) + var(--safe-bottom) + 8px)}
 @media(orientation:landscape) and (max-height:500px){:root{--header-height:48px;--nav-height:44px}.topbar .logo{width:32px;height:32px;flex-basis:32px}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--chrome-glass:rgba(16,29,22,.88)}}
+@media(prefers-reduced-transparency:reduce){:root{--chrome-glass:var(--bg);--chrome-blur:none}}
 </style></head>
 <body><div id="app"></div><script src="verbs.js"></script><script src="app.js"></script></body></html>
