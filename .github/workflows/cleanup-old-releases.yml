@@ -1,0 +1,25 @@
+name: Remove superseded releases
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/cleanup-old-releases.yml']
+permissions:
+  contents: write
+jobs:
+  cleanup:
+    runs-on: ubuntu-24.04
+    if: github.event.head_commit.message == 'Remove releases v2.0.0 through v2.0.3'
+    steps:
+      - name: Verify current release and delete only superseded releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPO/releases/tags/v2.0.4" | jq -e '.draft == false and ([.assets[].name] | index("Irregular_Advance_v2.0.4.apk") != null) and ([.assets[].name] | index("Irregular_Advance_v2.0.4.aab") != null)' >/dev/null
+          for tag in v2.0.0 v2.0.1 v2.0.2 v2.0.3; do
+            id=$(gh api "repos/$REPO/releases/tags/$tag" --jq '.id')
+            gh api --method DELETE "repos/$REPO/releases/$id"
+            echo "Deleted release $tag (tag retained)"
+          done
+          gh api "repos/$REPO/releases" --jq '.[].tag_name'
