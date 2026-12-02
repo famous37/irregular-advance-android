@@ -17,6 +17,11 @@ with sync_playwright() as p:
  assert page.locator('html').get_attribute('data-font')=='standard'
  assert page.locator('.bottomnav .navbtn').count()==4
  assert page.locator('.bottomnav .navbtn').evaluate_all('(buttons)=>buttons.every(b=>!b.textContent.trim() && b.getAttribute("aria-label") && b.querySelector("svg"))')
+ assert page.locator('.lang-toggle').inner_text()=='EN'
+ page.locator('.lang-toggle').click(); assert page.locator('html').get_attribute('lang')=='uk'
+ assert page.locator('.lang-toggle').inner_text()=='UA'
+ assert page.locator('.daily-summary small').evaluate_all('(nodes)=>nodes.every(n=>parseFloat(getComputedStyle(n).fontSize)>=14)')
+ page.locator('.lang-toggle').click(); assert page.locator('html').get_attribute('lang')=='en'
  result=page.evaluate('''() => ({verbs:VERBS.length,cases:OET_CASES.length,invalid:OET_CASES.filter(c=>!VERBS.find(v=>v.base===c.verb)||!['past','part'].includes(c.form)||!c.sentence.includes('___')).length,unique:new Set(VERBS.map(v=>v.base)).size,empty:VERBS.filter(v=>!v.base||!v.past||!v.part||!v.uk||!v.meaning).length})''')
  for accent in ['en-us','en-gb']:
   for i in range(253):
@@ -31,6 +36,9 @@ with sync_playwright() as p:
  page.locator('.verbrow .star').first.click(); assert page.locator('.verbrow .star.on').count()>=1
  page.locator('.verbrow .vtext').first.click(); assert page.locator('.page').inner_text(); assert page.evaluate('window.appBack()')
  nav('practice'); page.locator('[data-action="start-quiz"][data-mode="typing"]').first.click(); assert page.locator('#typed').count()==1
+ page.locator('#typed').fill('!!!')
+ page.locator('.lang-toggle').click(); assert page.locator('html').get_attribute('lang')=='uk'; assert page.locator('#typed').input_value()=='!!!'
+ page.locator('.lang-toggle').click(); assert page.locator('html').get_attribute('lang')=='en'
  page.locator('#typed').fill('!!!'); page.locator('[data-action="check"]').click(); assert page.locator('[data-action="next"]').count()==1
  page.locator('[data-action="next"]').click(); assert page.locator('#typed').count()==1
  nav('practice'); page.locator('#medicalMode').select_option('choices'); page.locator('[data-action="start-quiz"][data-mode="oet"]').first.click(); assert page.locator('.clinical-cloze').count()==1
@@ -45,6 +53,11 @@ with sync_playwright() as p:
   page.set_viewport_size({'width':w,'height':h})
   for v in ['home','verbs','practice','progress']:
    nav(v); assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),(w,h,v)
+   assert page.locator('.lang-toggle').bounding_box()['width']>=44
+   assert page.locator('.top-act').bounding_box()['x']+44<=w
+   assert page.locator('.brand').bounding_box()['x']+page.locator('.brand').bounding_box()['width']<=page.locator('.lang-toggle').bounding_box()['x']+1
+   assert page.locator('.page').evaluate("(e)=>e.scrollWidth<=e.clientWidth+1"),(w,h,v,'content overflow')
+   assert page.locator('.page small').evaluate_all('(nodes)=>nodes.every(n=>!n.textContent.trim()||parseFloat(getComputedStyle(n).fontSize)>=14)'),(w,h,v,'small text')
    for inset in (0,24,48):
     page.evaluate('(inset)=>window.setNativeInsets(24,0,inset,0,0)',inset)
     dock=page.locator('.bottomnav').bounding_box()
