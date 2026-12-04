@@ -1,8 +1,16 @@
-# Irregular Advance 2.0.0
+# Irregular Advance
 
-Offline-first English irregular verbs and clinical language practice. Original content, app name and developer credit preserved from the supplied APK 1.9.0. Reconstructed Android wrapper, refined navigation and update handling. 253 verbs, 182 original OET-inspired tasks, 2,912 bundled audio clips; English/Ukrainian. No ads or accounts. Clinical tasks are language practice, not clinical guidance or official OET material.
+**Latest stable release: 2.0.5**
 
-## Build & publish
+[Download / Завантажити](https://github.com/famous37/irregular-advance-android/releases/latest) · [Feedback / Відгуки](https://github.com/famous37/irregular-advance-android/issues)
+
+Offline English learning for everyday and healthcare communication: 253 irregular verbs, 182 OET-inspired language exercises and 2,912 bundled audio clips. English and Ukrainian, no ads or accounts. The clinical exercises are language practice, not clinical guidance or official OET materials.
+
+**Українською:** застосунок для вивчення англійської мови, неправильних дієслів та професійної медичної лексики. 253 дієслова, 182 мовні завдання у стилі OET, 2 912 аудіозаписів. Українська й англійська мови, автономна робота, без реклами та реєстрації. APK і AAB доступні в останньому релізі.
+
+## Original build & migration notes (v2.0.0)
+
+The following section documents the original project setup and signing migration; the current published release is linked above.
 
 1. Create the GitHub repository `famous37/irregular-advance-android` (empty, main branch). The updater is configured to this exact repository. If using another name change `UpdateJob.REPO` before building.
 2. Extract this archive and push the contents (including hidden `.github/` and `.gitignore`). Do not upload the separate signing archive or its contents.
@@ -33,6 +41,6 @@ These keys differ. Android will reject an in-place upgrade from the original APK
 
 Persistent Android JobScheduler daily periodic task with network constraint; Android may defer execution. Foreground launch checks are throttled by last successful check. Manual check in Settings bypasses throttle. Stable release tags only; prereleases are excluded. Opens official release page in browser for user-initiated installation. No automatic APK installation. Learning remains offline. Optional update notifications require Android 13+ notification permission (requested on manual check). GitHub API unavailable or repository absent produces an unavailable status. No user learning data is sent by updater.
 
-## Verification status
+## Historical verification status (v2.0.0)
 
 Local browser tests and pure Java version comparator passed. Android SDK and GitHub repository creation/publish access were unavailable in the authoring environment; native APK/AAB compilation, actual Android background scheduling, TTS, actual network update requests, signed upgrade and physical-device checks are pending. Test UI uses injected storage and mock native update bridge, not actual Android WebView. Original translations/clinical content preserved; not independently linguistically or clinically audited in entirety. No license added because ownership and distribution rights for every asset were not independently verified.
